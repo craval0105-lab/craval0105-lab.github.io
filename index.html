@@ -8,6 +8,9 @@
    Threads 貼連結時才抓得到預覽圖。
 3. 投票在頁面內直接送進 Google 表單，不跳頁、不留信箱，
    大家的統計讀 Google 試算表，同步約每 30 分鐘一次，這兩條都不用改。
+4. 封面上的觀看人次，每次有人打開頁面就即時加一，
+   從計數器上線那天開始算，之前的觀看沒辦法回溯，
+   計數服務連不上時整行會自己隱藏，不會顯示假數字。
 -->
 <html lang="zh-Hant">
 <head>
@@ -77,6 +80,10 @@ max-width:32em;margin:20px 0 0;line-height:1.85;color:var(--ink2)}
 .cover-sub b{color:var(--ink)}
 .cover-line{margin:24px 0 0;font-family:"Noto Serif TC",serif;font-size:1.3rem;font-weight:700}
 .cover-line span{border-bottom:3px solid var(--red);padding-bottom:2px}
+.view-count{margin:22px 0 0;font-family:"IBM Plex Mono",monospace;font-size:.92rem;
+color:var(--muted);letter-spacing:.04em}
+.view-count b{font-family:"Noto Serif TC",serif;font-size:1.4rem;font-weight:900;
+color:var(--red);letter-spacing:0;vertical-align:-2px}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:38px;
 border-top:2px solid var(--ink)}
 @media (max-width:640px){.stats{grid-template-columns:repeat(2,1fr)}}
@@ -446,6 +453,7 @@ footer p{opacity:.8;max-width:42em}
 然後我才知道，<b>人很可怕，家人看到繼承財產，才是可怕的開始</b>，
 八點檔我還雙開，兩家族劇本同時播。</p>
 <p class="cover-line">反正我就衰，也歡喜讓大家知道，<span>我跟這些破事共存了。</span></p>
+<p class="view-count" id="viewCount" aria-live="polite">這本衰事，已經被翻開 <b id="viewNum">…</b> 人次，你是最新的一次</p>
 <div class="stats">
 <a class="stat" href="https://www.threads.com/@trainedtobewife/post/DXuAOffEtw7" target="_blank" rel="noopener"><div class="n">2<small> 位</small></div><div class="l">阿嬤人生畢業，不到五週</div><span class="go">看阿嬤那篇原文 ↗</span></a>
 <a class="stat" href="#timeline"><div class="n">2<small> 條</small></div><div class="l">家族劇本同時開，沒得選台</div><span class="go">看時間軸 ↓</span></a>
@@ -1222,6 +1230,24 @@ loadAggregate().then(renderReveal, renderReveal);
 voteBtns.appendChild(b);
 })(v);
 }
+
+/* ---------- view counter ----------
+   每次打開頁面就即時加一，數字從計數器上線那天開始算，
+   之前的觀看沒辦法回溯，服務連不上就整行隱藏，不顯示假數字 */
+(function(){
+var el = document.getElementById("viewCount");
+var num = document.getElementById("viewNum");
+if(!el || !num) return;
+fetch("https://countapi.mileshilliard.com/api/v1/hit/ashe-shuai-2026-views-x7k2p9",
+{cache:"no-store"})
+.then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); })
+.then(function(d){
+var v = Number(d && d.value);
+if(!isFinite(v) || v < 1) throw new Error("bad value");
+num.textContent = v.toLocaleString("zh-TW");
+})
+.catch(function(){ el.style.display = "none"; });
+})();
 
 /* ---------- submission card ---------- */
 var prompts = [
