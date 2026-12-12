@@ -351,6 +351,37 @@ font-family:"Noto Serif TC",serif;font-weight:900;font-size:1.12rem;line-height:
 .warm-help p:first-child{font-family:"Noto Serif TC",serif;font-size:1.08rem;line-height:1.9;color:var(--ink)}
 .warm-help .warm-note{margin:12px 0 0;font-size:.92rem;color:var(--muted)}
 .legal-note{margin:16px 0 0;color:var(--muted);font-size:.88rem}
+
+/* mantra: reminder card */
+.mantra{margin-top:14px;background:var(--ink);color:var(--paper);
+border-top:4px solid var(--red);padding:30px 28px 26px;position:relative;overflow:hidden}
+@media (prefers-color-scheme:dark){.mantra{background:#0d0b09;color:#ece5d8}}
+@media (max-width:560px){.mantra{padding:24px 18px 20px}}
+.mantra::after{content:"王位";position:absolute;right:-8px;bottom:-34px;
+font-family:"Noto Serif TC",serif;font-size:7.5rem;font-weight:900;
+color:rgba(251,248,241,.07);line-height:1;pointer-events:none}
+.mantra .m-k{font-family:"IBM Plex Mono",monospace;font-size:.75rem;
+letter-spacing:.14em;color:#e8a08e;font-weight:600}
+.mantra h3{margin:6px 0 0;font-family:"Noto Serif TC",serif;
+font-size:clamp(1.5rem,4.5vw,2rem);font-weight:900;line-height:1.4;position:relative;z-index:1}
+.mantra .m-lead{margin:10px 0 0;opacity:.82;max-width:44em;position:relative;z-index:1}
+.mantra ol{list-style:none;margin:22px 0 0;padding:0;display:grid;
+grid-template-columns:1fr 1fr;gap:0 28px;position:relative;z-index:1}
+@media (max-width:720px){.mantra ol{grid-template-columns:1fr}}
+.mantra li{display:grid;grid-template-columns:2.4em 1fr;gap:10px;
+padding:16px 0;border-top:1px solid rgba(251,248,241,.22)}
+.mantra .m-no{font-family:"IBM Plex Mono",monospace;font-weight:600;
+color:#e8a08e;font-size:.95rem;padding-top:.35em}
+.mantra .m-line{font-family:"Noto Serif TC",serif;font-weight:700;
+font-size:1.22rem;line-height:1.75}
+.mantra .m-line span{border-bottom:3px solid var(--red-bright);padding-bottom:1px}
+.mantra .m-foot{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;
+margin-top:20px;position:relative;z-index:1}
+.mantra .m-copy{border:1.5px solid var(--paper);background:transparent;color:inherit;
+border-radius:2px;padding:9px 20px;font-weight:700;min-height:44px}
+.mantra .m-copy:hover{background:var(--red);border-color:var(--red);color:#fff}
+.mantra .m-msg{font-weight:700;color:#8fd0a0;min-height:1.5em}
+
 .vote{margin-top:14px;text-align:center;padding:28px 20px}
 .vote h3{font-family:"Noto Serif TC",serif;font-size:1.45rem;margin:0 0 6px}
 .vote p{color:var(--ink2);margin:0 0 16px}
@@ -754,6 +785,23 @@ footer p{opacity:.8;max-width:42em}
 
 <p class="legal-note">這是我被迫修課後整理的生活版筆記，講的是一般程序，不是你個案的法律意見，
 金額大、有人不配合、已經收到法院文件，就帶著文件去問律師，不要只靠網路文章決定。</p>
+</div>
+
+<div class="mantra" id="mantra">
+<div class="m-k">ASHE 的金句 · 提醒自己，也提醒你</div>
+<h3>面對家族糾紛，先提醒自己四句話</h3>
+<p class="m-lead">這是我給自己的勉勵，程序跟法律都查完之後，真正難的是吵架當下那顆腦袋，
+先把這四句看完，再決定要不要開口。</p>
+<ol>
+<li><span class="m-no">01</span><span class="m-line">對別人仁慈，就是對自己殘忍。</span></li>
+<li><span class="m-no">02</span><span class="m-line">家裡吵得不可開交時，心平氣和問一句，請問我們家是<span>有王位要繼承</span>是嗎？</span></li>
+<li><span class="m-no">03</span><span class="m-line">有多位繼承者時，心裡想的事，絕對先看別人吵，不要主動發表意見。</span></li>
+<li><span class="m-no">04</span><span class="m-line">要有心理準備，有可能這輩子都談不攏，要交給下一代，就<span>正常生活</span>，別讓這些廢事浪費自己人生太多時間。</span></li>
+</ol>
+<div class="m-foot">
+<button class="m-copy" id="mantraCopy" type="button">複製這四句，貼去提醒大家</button>
+<span class="m-msg" id="mantraMsg" aria-live="polite"></span>
+</div>
 </div>
 
 <div class="card vote">
@@ -1629,6 +1677,33 @@ x.classList.toggle("on", x.textContent === pair[1]);
 var msg = document.getElementById("copyMsg");
 msg.textContent = ""; msg.style.color = "";
 renderCard(); storyEl.focus();
+});
+
+/* 金句卡複製，分享意圖只記點擊，不等於真的發出去 */
+document.getElementById("mantraCopy").addEventListener("click", function(){
+var text = "面對家族糾紛，先提醒自己四句話\n" +
+"01 對別人仁慈，就是對自己殘忍。\n" +
+"02 家裡吵得不可開交時，心平氣和問一句，請問我們家是有王位要繼承是嗎？\n" +
+"03 有多位繼承者時，心裡想的事，絕對先看別人吵，不要主動發表意見。\n" +
+"04 要有心理準備，有可能這輩子都談不攏，要交給下一代，就正常生活，別讓這些廢事浪費自己人生太多時間。\n" +
+"我跟這些破事共存了。";
+var msg = document.getElementById("mantraMsg");
+function ok(){
+trackEvent("copy-mantra", true);
+msg.style.color = "#8fd0a0";
+msg.textContent = "複製好了，貼去 Threads 提醒大家。";
+}
+function fallback(){
+var ta = document.createElement("textarea");
+ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+document.body.appendChild(ta); ta.select();
+try { document.execCommand("copy"); ok();}
+catch(e){ msg.style.color = "#e8a08e"; msg.textContent = "複製失敗，把上面四句手動複製也行。";}
+document.body.removeChild(ta);
+}
+if(navigator.clipboard && navigator.clipboard.writeText){
+navigator.clipboard.writeText(text).then(ok, function(){ fallback();});
+} else { fallback();}
 });
 
 </script>
