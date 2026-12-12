@@ -11,6 +11,15 @@
 4. 封面上的觀看人次，每次有人打開頁面就即時加一，
    從計數器上線那天開始算，之前的觀看沒辦法回溯，
    計數服務連不上時整行會自己隱藏，不會顯示假數字。
+5. 原文點擊追蹤，讀者點任何一篇 Threads 原文，就即時記一筆，
+   分得出點的是哪一篇、從頁面哪個位置點的，留言投稿跟私訊也分開記，
+   頁面最下面的「數據室」即時顯示每篇被點幾次跟轉換率，
+   原始數字也可以直接讀，網址格式是
+   https://countapi.mileshilliard.com/api/v1/get/計數器名稱
+   計數器名稱規則，原文是 ashe-shuai-2026-click-post-貼文代碼小寫-x7k2p9，
+   點擊位置是 ashe-shuai-2026-click-from-位置代號-x7k2p9，
+   追蹤期翻開人次是 ashe-shuai-2026-views-since-clicks-x7k2p9，
+   讀不到的計數器代表還沒有人點過，算 0 次。
 -->
 <html lang="zh-Hant">
 <head>
@@ -428,6 +437,37 @@ border:1.5px solid var(--line);padding:16px 18px;margin-top:10px;min-height:44px
 .route.recommended{border-color:var(--red);box-shadow:inset 4px 0 0 var(--red)}
 .route.recommended .r-badge{display:inline-block}
 
+/* click data room */
+.data-summary{display:grid;grid-template-columns:repeat(4,1fr);gap:0;
+border-top:2px solid var(--ink);margin-bottom:8px}
+@media (max-width:720px){.data-summary{grid-template-columns:repeat(2,1fr)}}
+.data-stat{border-bottom:1px solid var(--line);padding:16px 14px 14px 0;min-width:0}
+.data-stat .n{font-family:"Noto Serif TC",serif;font-size:1.9rem;font-weight:900;line-height:1.15;color:var(--red)}
+.data-stat .n small{font-size:.95rem;color:var(--ink2)}
+.data-stat .l{font-size:.88rem;color:var(--ink2);margin-top:4px;line-height:1.55}
+.data-block{margin-top:24px}
+.data-block h3{margin:0 0 4px;font-family:"Noto Serif TC",serif;font-size:1.3rem}
+.data-block .sub{color:var(--muted);font-size:.9rem;margin-bottom:10px}
+.click-rows{border-top:1px solid var(--line)}
+.click-row{display:grid;grid-template-columns:minmax(0,1fr) 170px 108px;gap:12px;
+align-items:center;padding:10px 2px;border-bottom:1px dashed var(--line)}
+@media (max-width:620px){.click-row{grid-template-columns:minmax(0,1fr) 84px 92px;gap:8px}}
+.click-row .t{font-weight:700;line-height:1.45;min-width:0}
+.click-row .t small{display:block;color:var(--muted);font-weight:400;font-size:.82rem}
+.click-row .bar{height:13px;background:var(--bg);border:1px solid var(--line)}
+.click-row .bar i{display:block;height:100%;background:var(--red)}
+.click-row.slate .bar i{background:var(--slate)}
+.click-row .c{font-family:"IBM Plex Mono",monospace;text-align:right;color:var(--ink2);white-space:nowrap}
+.click-row .c b{font-family:"Noto Serif TC",serif;font-size:1.15rem;color:var(--ink)}
+.click-row.top .t{color:var(--red)}
+.data-cols{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+@media (max-width:820px){.data-cols{grid-template-columns:1fr}}
+.data-note{margin:18px 0 0;color:var(--muted);font-size:.9rem}
+.data-refresh{margin-top:14px;border:1.5px solid var(--line);background:transparent;
+border-radius:2px;padding:7px 16px;font-weight:700;min-height:40px}
+.data-refresh:hover{border-color:var(--red);color:var(--red)}
+.data-refresh:disabled{opacity:.5;cursor:default}
+
 footer{margin-top:60px;background:var(--ink);color:var(--paper);
 border-top:3px double var(--paper)}
 @media (prefers-color-scheme:dark){footer{background:#0d0b09;color:#ece5d8}}
@@ -817,6 +857,21 @@ footer p{opacity:.8;max-width:42em}
 </a>
 </div>
 </div>
+</div>
+</section>
+
+<!-- 數據室 -->
+<section id="data">
+<div class="sec-head"><span class="no">05</span><h2>數據室：連載把人送去哪了</h2></div>
+<p class="sec-lead">數據化很重要，所以每一篇原文被點幾次、從頁面哪個位置點的、
+翻開這本書的人有多少比例真的去看了原文，這裡即時算給你看，
+數字從點擊追蹤上線那天開始累積，之前的點沒辦法回溯，
+同一個人點很多次，每一次都算，這是點擊次數，不是人數。</p>
+<div class="card">
+<div id="dataRoom" aria-live="polite">
+<p class="data-note" style="margin-top:0">數據讀取中，馬上就好。</p>
+</div>
+<button type="button" class="data-refresh" id="dataRefresh">更新數據</button>
 </div>
 </section>
 
@@ -1238,6 +1293,10 @@ voteBtns.appendChild(b);
 var el = document.getElementById("viewCount");
 var num = document.getElementById("viewNum");
 if(!el || !num) return;
+/* 追蹤期人次，跟原文點擊同一天開始算，數據室的轉換率用這個當分母，
+   才不會被追蹤開始之前的翻開人次稀釋 */
+fetch("https://countapi.mileshilliard.com/api/v1/hit/ashe-shuai-2026-views-since-clicks-x7k2p9",
+{cache:"no-store", keepalive:true}).catch(function(){});
 fetch("https://countapi.mileshilliard.com/api/v1/hit/ashe-shuai-2026-views-x7k2p9",
 {cache:"no-store"})
 .then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); })
@@ -1248,6 +1307,215 @@ num.textContent = v.toLocaleString("zh-TW");
 })
 .catch(function(){ el.style.display = "none"; });
 })();
+
+/* ---------- 原文點擊追蹤與數據室 ----------
+   讀者點任何 Threads 連結，就即時記一筆，分得出點的是哪一篇、
+   從頁面哪個位置點的，留言投稿跟私訊另外分開記，
+   每一篇原文一個計數器、每個位置一個計數器，名稱規則寫在檔案最上面，
+   連結照常在新分頁打開，追蹤在背景送，不擋人、不等它，
+   自己點也算，重新整理頁面不會多算，只有真的點下去才算 */
+var CLICK_API = "https://countapi.mileshilliard.com/api/v1/";
+var CLICK_SUFFIX = "-x7k2p9";
+function postKey(code){ return "ashe-shuai-2026-click-post-" + code.toLowerCase() + CLICK_SUFFIX; }
+function fromKey(place){ return "ashe-shuai-2026-click-from-" + place + CLICK_SUFFIX; }
+var VIEWS_SINCE_KEY = "ashe-shuai-2026-views-since-clicks" + CLICK_SUFFIX;
+var CLICK_PLACES = [
+["cover","封面數據","一進來就點原文的人"],
+["project","專案總覽表","看主要人物跟瀏覽數那張表點的"],
+["timeline","時間軸卡片","在時間軸上直接點原文"],
+["chapter","章節裡面","讀完這一章，點去看原文"],
+["toc","連載目錄","在目錄旁邊點原文"],
+["inventory","盤點清單","喪事組、家人組清單裡點的"],
+["other","其他位置","上面沒列到的地方"]];
+var CLICK_ACTIONS = [
+["submit-comment","去 Threads 留言投稿","點去年度復盤那篇留言"],
+["submit-dm","私訊投稿","點去主頁私訊故事"],
+["preface-dm","私訊認領寫序","序那一格點私訊我認領"],
+["law-dm","私訊問代書、律師","法律課那區點私訊我"]];
+var clickState = {loaded:false, failed:false, viewsSince:null, posts:{}, from:{}};
+
+function chapterCode(ch){
+if(!ch.src) return "";
+var m = /\/post\/([A-Za-z0-9_-]+)/.exec(ch.src);
+return m ? m[1] : "";
+}
+function hitCounter(key){
+fetch(CLICK_API + "hit/" + key, {cache:"no-store", keepalive:true}).catch(function(){});
+}
+function readCounter(key){
+return fetch(CLICK_API + "get/" + key, {cache:"no-store"})
+.then(function(r){
+if(r.status === 404) return 0; /* 還沒有人點過，這個計數器還沒出生 */
+if(!r.ok) throw new Error(r.status);
+return r.json();
+})
+.then(function(d){
+if(typeof d === "number") return d;
+var v = Number(d && d.value);
+if(!isFinite(v) || v < 0) throw new Error("bad value");
+return v;
+});
+}
+function clickPlaceOf(a){
+if(a.id === "routePublic") return "submit-comment";
+if(a.id === "routeDm") return "submit-dm";
+if(a.closest(".tl-src")) return "timeline";
+if(a.closest(".toc-src")) return "toc";
+if(a.closest("#chapterBox")) return "chapter";
+if(a.closest(".inv")) return "inventory";
+if(a.closest("#project")) return "project";
+if(a.closest(".cover")) return "cover";
+if(a.closest("#preface")) return "preface-dm";
+if(a.closest("#law, #life")) return "law-dm";
+return "other";
+}
+function trackThreadsClick(e){
+var a = e.target && e.target.closest ? e.target.closest('a[href*="threads.com"]') : null;
+if(!a) return;
+var place = clickPlaceOf(a);
+hitCounter(fromKey(place));
+var m = /\/post\/([A-Za-z0-9_-]+)/.exec(a.getAttribute("href") || "");
+if(m) hitCounter(postKey(m[1]));
+/* 數據室已經讀好了，就當場把這一筆加上去，不用等更新 */
+if(clickState.loaded){
+clickState.from[place] = (clickState.from[place] || 0) + 1;
+if(m) clickState.posts[m[1]] = (clickState.posts[m[1]] || 0) + 1;
+renderDataRoom();
+}
+}
+document.addEventListener("click", trackThreadsClick);
+document.addEventListener("auxclick", function(e){
+if(e.button === 1) trackThreadsClick(e); /* 滑鼠中鍵開新分頁，也算一次點擊 */
+});
+
+function fmtNum(n){ return n === null || n === undefined ? "讀不到" : n.toLocaleString("zh-TW"); }
+function renderDataRoom(){
+var box = document.getElementById("dataRoom");
+if(!box || !clickState.loaded) return;
+var total = 0, topCh = null, topN = -1, maxPost = 0;
+chapters.forEach(function(ch){
+var code = chapterCode(ch);
+if(!code) return;
+var n = clickState.posts[code];
+if(n === null || n === undefined) return;
+total += n;
+if(n > maxPost) maxPost = n;
+if(n > topN){ topN = n; topCh = ch; }
+});
+var views = clickState.viewsSince;
+var rate = (views && views > 0) ? (total / views * 100) : null;
+var html = '<div class="data-summary">' +
+'<div class="data-stat"><div class="n">' + fmtNum(views) + '<small> 人次</small></div>' +
+'<div class="l">追蹤開始後，這本書被翻開幾次</div></div>' +
+'<div class="data-stat"><div class="n">' + fmtNum(total) + '<small> 次</small></div>' +
+'<div class="l">從連載點去看 Threads 原文，總共幾次</div></div>' +
+'<div class="data-stat"><div class="n">' +
+(rate === null ? "累積中" : rate.toFixed(1) + "<small> %</small>") + '</div>' +
+'<div class="l">轉換率，原文點擊除以翻開人次，一個人點好幾篇會超過百分之百</div></div>' +
+'<div class="data-stat"><div class="n" style="font-size:1.35rem;padding-top:8px">' +
+(topCh && topN > 0 ? topCh.title : "還沒開始") + '</div>' +
+'<div class="l">最多人點的一篇' + (topCh && topN > 0 ? "，被點了 " + fmtNum(topN) + " 次" : "，第一筆點擊還沒進來") + '</div></div>' +
+"</div>";
+html += '<div class="data-block"><h3>每一篇原文，被點幾次</h3>' +
+'<div class="sub">照連載順序排，百分比是這一篇佔全部原文點擊的比例</div>' +
+'<div class="click-rows">';
+chapters.forEach(function(ch, i){
+var code = chapterCode(ch);
+if(!code){
+html += '<div class="click-row"><span class="t">第 ' + (i+1) + " 章，" + ch.title +
+"<small>這章是長線，沒有單篇原文</small></span>" +
+'<span class="bar"></span><span class="c">無原文</span></div>';
+return;
+}
+var n = clickState.posts[code];
+var share = (n !== null && n !== undefined && total > 0) ? Math.round(n / total * 100) : 0;
+var w = (n && maxPost > 0) ? Math.round(n / maxPost * 100) : 0;
+html += '<div class="click-row' + (n === topN && n > 0 ? " top" : "") + '">' +
+'<span class="t">第 ' + (i+1) + " 章，" + ch.title +
+(n === topN && n > 0 ? ' <span class="pill red">最多人點</span>' : "") +
+"<small>" + ch.srcDate + "，" + ch.srcViews + "</small></span>" +
+'<span class="bar"><i style="width:' + w + '%"></i></span>' +
+'<span class="c">' + (n === null || n === undefined ? "讀不到" :
+"<b>" + fmtNum(n) + "</b> 次 · " + share + "%") + "</span></div>";
+});
+html += "</div></div>";
+function placeRows(list, slate){
+var max = 0;
+list.forEach(function(p){ var n = clickState.from[p[0]] || 0; if(n > max) max = n; });
+var s = '<div class="click-rows">';
+list.forEach(function(p){
+var n = clickState.from[p[0]];
+var w = (n && max > 0) ? Math.round(n / max * 100) : 0;
+s += '<div class="click-row' + (slate ? " slate" : "") + '">' +
+'<span class="t">' + p[1] + "<small>" + p[2] + "</small></span>" +
+'<span class="bar"><i style="width:' + w + '%"></i></span>' +
+'<span class="c">' + (n === null || n === undefined ? "讀不到" :
+"<b>" + fmtNum(n) + "</b> 次") + "</span></div>";
+});
+return s + "</div>";
+}
+html += '<div class="data-cols">' +
+'<div class="data-block"><h3>原文從哪裡被點進去</h3>' +
+'<div class="sub">哪個位置最會把人送去看原文，看這裡</div>' +
+placeRows(CLICK_PLACES, true) + "</div>" +
+'<div class="data-block"><h3>其他轉換</h3>' +
+'<div class="sub">不看原文、直接行動的人，記在這裡</div>' +
+placeRows(CLICK_ACTIONS, true) + "</div></div>";
+html += '<p class="data-note">算法講清楚，點下去才算一次，滑鼠中鍵開新分頁也算，' +
+'右鍵複製連結那種不算，自己點也算進去，追蹤上線之前的點擊沒辦法回溯，' +
+'所以前期數字會偏低，累積越久越準' +
+(clickState.failed ? "，剛剛有幾個數字沒讀到，點下面更新再看一次" : "") + "。</p>";
+box.innerHTML = html;
+}
+function loadDataRoom(){
+var jobs = [];
+var failed = false;
+function grab(key, apply){
+jobs.push(readCounter(key).then(apply, function(){ failed = true; apply(null); }));
+}
+grab(VIEWS_SINCE_KEY, function(v){ clickState.viewsSince = v; });
+chapters.forEach(function(ch){
+var code = chapterCode(ch);
+if(code) grab(postKey(code), function(v){ clickState.posts[code] = v; });
+});
+CLICK_PLACES.concat(CLICK_ACTIONS).forEach(function(p){
+grab(fromKey(p[0]), function(v){ clickState.from[p[0]] = v; });
+});
+return Promise.all(jobs).then(function(){
+clickState.loaded = true;
+clickState.failed = failed;
+renderDataRoom();
+});
+}
+/* 數據室滑到看得到才讀數字，不拖慢前面閱讀的人 */
+var dataSection = document.getElementById("data");
+var dataStarted = false;
+function startDataRoom(){
+if(dataStarted) return;
+dataStarted = true;
+loadDataRoom();
+}
+if(dataSection && "IntersectionObserver" in window){
+var dataObs = new IntersectionObserver(function(entries){
+if(entries.some(function(en){ return en.isIntersecting; })){
+dataObs.disconnect();
+startDataRoom();
+}
+}, {rootMargin:"300px"});
+dataObs.observe(dataSection);
+} else {
+startDataRoom();
+}
+var dataRefresh = document.getElementById("dataRefresh");
+if(dataRefresh) dataRefresh.addEventListener("click", function(){
+dataRefresh.disabled = true;
+dataRefresh.textContent = "更新中";
+dataStarted = true;
+loadDataRoom().then(function(){
+dataRefresh.disabled = false;
+dataRefresh.textContent = "更新數據";
+});
+});
 
 /* ---------- submission card ---------- */
 var prompts = [
