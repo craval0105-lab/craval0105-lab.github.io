@@ -19,7 +19,10 @@
    計數器名稱規則，原文是 ashe-shuai-2026-click-post-貼文代碼小寫-x7k2p9，
    點擊位置是 ashe-shuai-2026-click-from-位置代號-x7k2p9，
    追蹤期翻開人次是 ashe-shuai-2026-views-since-clicks-x7k2p9，
-   讀不到的計數器代表還沒有人點過，算 0 次。
+   讀不到的計數器代表還沒有人點過，算 0 次，
+   引用原文的計數器名稱是 ashe-shuai-2026-quote-post-貼文代碼小寫-x7k2p9，
+   另有 ev-quote-intent、ev-quote-intent-chapter-章號與每日 day-日期-quote-intent，
+   法律課那章沒有單篇原文可引用，走 ev-compose-intent-chapter-9。
 6. 數據不在連載頁面上出現（2026-12-13 Ashe 指定）：頁面上沒有數據室，
    也沒有任何入口或隱藏網址可以打開數據，追蹤只在後台記彙總計數，
    數字只在對話裡回報給 Ashe，讀者端就是連載小說本身。
@@ -27,7 +30,8 @@
    自動走 test 計數器，不污染正式數據。
    追蹤事件：每日翻開人次、流量來源與 UTM 分類、裝置分類、章節開啟與實際看到、
    25/50/75/90% 閱讀深度、停留時間級距、離開章節、章節間路徑、
-   複製導讀文與投稿文字（分享意圖）、投票點擊、投稿路線點擊、原文外連點擊。
+   引用原文意圖與複製投稿文字（分享意圖）、投票點擊、投稿路線點擊、原文外連點擊，
+   引用點擊另外記，不併入原文外連點擊，點了引用不等於真的引用發文。
    明確不假裝：分享按鈕點擊不等於成功分享，原文點擊不等於原文已讀，
    投稿路線點擊不等於完成投稿，不重複訪客與回訪比例需要後端匿名識別，目前未啟用。
    內容登記表在程式裡的 SERIES 與 contentRegistry，每篇原文有獨立 Content ID，
@@ -241,17 +245,17 @@ color:var(--red);font-weight:600}
 .pm-box{margin-top:18px;border:1px solid var(--line);padding:14px 16px;background:var(--bg)}
 .pm-box .k{font-family:"IBM Plex Mono",monospace;font-size:.72rem;letter-spacing:.14em;color:var(--slate);font-weight:600}
 .pm-box .v{font-weight:700;margin-top:2px}
-.threads-box{margin-top:14px;border:1.5px dashed var(--line);padding:16px 18px;background:var(--bg)}
-.threads-box .k{font-size:.8rem;font-weight:900;letter-spacing:.1em;color:var(--ink)}
-.threads-box .k span{color:var(--muted);font-weight:400;letter-spacing:0}
-.threads-box .v{font-family:"Noto Serif TC",serif;font-size:1.05rem;line-height:1.85;margin-top:6px;color:var(--ink2)}
-.threads-box button{margin-top:12px;border:1.5px solid var(--ink);background:transparent;
-border-radius:2px;padding:7px 16px;font-weight:700;min-height:40px}
-.threads-box button:hover{background:var(--ink);color:var(--paper)}
-.threads-box .copied{margin-left:10px;font-weight:700;color:var(--green);font-size:.9rem}
-.hook{margin-top:14px;padding:16px 18px;background:var(--red-soft);border-left:4px solid var(--red)}
-.hook .k{font-size:.8rem;font-weight:900;color:var(--red);letter-spacing:.1em}
-.hook .v{font-family:"Noto Serif TC",serif;font-weight:700;font-size:1.12rem;margin-top:2px;line-height:1.7}
+.quote-box{margin-top:18px;border:2px solid var(--ink);padding:20px;background:var(--bg)}
+@media (max-width:560px){.quote-box{padding:16px}}
+.quote-box .k{font-size:.8rem;font-weight:900;letter-spacing:.1em;color:var(--red)}
+.quote-box .v{font-family:"Noto Serif TC",serif;font-weight:900;font-size:1.25rem;line-height:1.7;margin-top:6px}
+.quote-box .d{color:var(--ink2);margin:8px 0 0}
+.quote-attached{margin-top:14px;border:1px solid var(--line);background:var(--paper);padding:12px 14px}
+.quote-attached span{display:block;font-size:.78rem;font-weight:900;letter-spacing:.1em;color:var(--muted)}
+.quote-attached b{font-family:"Noto Serif TC",serif;font-size:1.05rem}
+.quote-attached small{display:block;color:var(--muted)}
+.quote-box .quote-cta{margin-top:14px;width:100%;min-height:52px;font-size:1.05rem}
+.quote-box .fallback{margin:10px 0 0;color:var(--muted);font-size:.88rem}
 .next-teaser{display:block;width:100%;text-align:left;margin-top:20px;background:none;
 border:none;border-top:1px solid var(--line);padding:16px 0 0;min-height:44px}
 .next-teaser .k{font-family:"IBM Plex Mono",monospace;font-size:.75rem;letter-spacing:.14em;color:var(--muted)}
@@ -1009,7 +1013,7 @@ body:["我最愛的阿嬤，96 歲，人生畢業，安妮照顧她十年，訃�
 pm:"專案啟動，沒有 kickoff meeting，沒有人問我準備好沒",
 hook:"你送走過最愛的人嗎，那一天你記得最清楚的是什麼？",
 cols:[["本集衰事","送走 96 歲的阿嬤，安妮照顧她十年，訃聞上有安妮的名字"],["家族劇情進度","阿嬤線啟動，外婆線還沒進場"],["作者事後復盤","我以為這是今年最難的事，後來才知道，那只是專案啟動"]],
-threads:"我最愛的阿嬤 96 歲人生畢業，安妮照顧她十年，訃聞上有安妮的名字，我以為這是今年最難的事，後來才知道，那只是開始，你送走過最愛的人嗎，那一天你記得最清楚的是什麼？", tag:"阿嬤線", pill:"red",
+tag:"阿嬤線", pill:"red",
 src:"https://www.threads.com/@trainedtobewife/post/DXuAOffEtw7", srcDate:"4/29 發文", srcViews:"589,811 瀏覽"},
 {lane:0, date:"", when:"阿嬤走後", title:"堂哥叫我媽搬走",
 teaser:"阿嬤才走，堂哥就叫我媽搬走",
@@ -1017,7 +1021,7 @@ body:["阿嬤才走，堂哥就叫我媽搬走，人還在哭，房子先被拿�
 pm:"利害關係人提前進場，主要人物登記，中低警示戶，需求還沒確認，已經在談交付範圍",
 hook:"你家有人在喪禮前後，就開始談房子跟錢嗎？",
 cols:[["本集衰事","阿嬤才走，堂哥就叫我媽搬走"],["家族劇情進度","主要人物登場，堂哥，中低警示戶"],["被迫解鎖的知識","喪事流程裡有一段叫財產，沒寫在訃聞上，每個人心裡都有那一頁"]],
-threads:"阿嬤才走，堂哥就叫我媽搬走，人還在哭，房子先被拿出來談，原來喪事流程裡有一段叫財產，只是沒寫在訃聞上，你家有人在喪禮前後就開始談房子跟錢嗎？", tag:"阿嬤線", pill:"red",
+tag:"阿嬤線", pill:"red",
 src:"https://www.threads.com/@trainedtobewife/post/DZX2LLfktCE", srcDate:"6/10 發文", srcViews:"56,349 瀏覽"},
 {lane:0, date:"頭七", when:"頭七那天", title:"頭七，叫我簽放棄繼承",
 teaser:"頭七的場合，我哥叫我簽放棄繼承",
@@ -1025,7 +1029,7 @@ body:["頭七的場合，我哥叫我簽放棄繼承，簽的是掛在阿嬤名�
 pm:"變更請求在告別式現場提出，時機選得很好，道德壓力拉滿",
 hook:"你遇過在最不該談錢的場合，被要求簽字嗎？",
 cols:[["本集衰事","頭七的場合，被要求簽放棄繼承"],["被迫解鎖的知識","簽放棄繼承之前，先搞清楚自己在放棄什麼，還有為什麼是現在簽"],["本案投入的時間與精神成本","頭七，情緒跟文件同時進場"]],
-threads:"頭七那天，我哥叫我簽放棄繼承，簽的是一台從來沒載過阿嬤的車，為了那張身心障車牌，有些人來拜拜，心裡帶的是文件。", tag:"阿嬤線", pill:"red",
+tag:"阿嬤線", pill:"red",
 src:"https://www.threads.com/@trainedtobewife/post/DZaI94Qku5c", srcDate:"6/10 發文", srcViews:"21,729 瀏覽"},
 {lane:1, date:"6/1", when:"2026.06.01", title:"提款機外婆也畢業了",
 teaser:"不到五週，第二個阿嬤",
@@ -1033,7 +1037,7 @@ body:["不到五週，第二個阿嬤，外婆養了很多小孩跟孫子，提�
 pm:"第二個專案無預警啟動，資源還是只有我一個人",
 hook:"你家也有一個被全家人當提款機的長輩嗎？",
 cols:[["本集衰事","不到五週，送走第二個阿嬤"],["家族劇情進度","雙線同時跑，沒有暫停鍵"],["作者事後復盤","提款機外婆這個稱呼好笑，背後是一輩子被領錢的人生"]],
-threads:"不到五週，我送走第二個阿嬤，外婆養了很多小孩跟孫子，大家叫她提款機外婆，兩條家族線從那天開始同時跑，我沒有暫停鍵，你家也有一個被全家人當提款機的長輩嗎？", tag:"外婆線", pill:"blue",
+tag:"外婆線", pill:"blue",
 src:"https://www.threads.com/@trainedtobewife/post/DZkgiUHkiJl", srcDate:"6/14 發文，EP2", srcViews:"15,940 瀏覽"},
 {lane:1, date:"", when:"外婆走後", title:"葬儀社群組跳恰恰",
 teaser:"葬儀社的群組，訊息一直跳，人一直換",
@@ -1041,7 +1045,7 @@ body:["葬儀社的群組，訊息一直跳，人一直換，事情一直變，�
 pm:"溝通管道失控，所有人都在群組裡，沒有人在做事",
 hook:"你家的家族群組，最荒唐的一次是什麼時候？",
 cols:[["本集衰事","葬儀社群組跳恰恰，訊息一直跳，人一直換"],["家族劇情進度","喪事還沒辦完，群組先熱鬧起來"],["本案投入的時間與精神成本","每個人往前一步又退後一步，誰都想主導，誰都不想踩到誰"]],
-threads:"葬儀社群組跳恰恰，訊息一直跳，人一直換，每個人往前一步又退後一步，喪事還沒辦完，群組先熱鬧起來，你家的家族群組最荒唐的一次是什麼時候？", tag:"外婆線", pill:"blue",
+tag:"外婆線", pill:"blue",
 src:"https://www.threads.com/@trainedtobewife/post/DZhc9jAktig", srcDate:"6/13 發文", srcViews:"212,602 瀏覽"},
 {lane:1, date:"", when:"告別式", title:"告別式伴手禮自由",
 teaser:"告別式還沒結束，伴手禮先自由了",
@@ -1049,7 +1053,7 @@ body:["告別式還沒結束，伴手禮先自由了，自由是好事，但在�
 pm:"交付物品質失控，沒人驗收，大家各拿各的",
 hook:"你參加過最荒唐的告別式，荒唐在哪？",
 cols:[["本集衰事","告別式還沒結束，伴手禮先自由了"],["家族劇情進度","告別還沒結束，有人先把體面放下"],["作者事後復盤","自由是好事，場合不對，就變成另一回事"]],
-threads:"告別式還沒結束，伴手禮先自由了，自由是好事，但在告別式上自由，通常代表有人把最後一點體面也放下了，你參加過最荒唐的告別式，荒唐在哪？", tag:"外婆線", pill:"blue",
+tag:"外婆線", pill:"blue",
 src:"https://www.threads.com/@trainedtobewife/post/DZ-Mv_AEuju", srcDate:"6/24 發文，EP5", srcViews:"3,267 瀏覽"},
 {lane:1, date:"", when:"告別式後", title:"保險箱侵佔",
 teaser:"保險箱還沒打開，我先學會一個詞，侵佔",
@@ -1057,7 +1061,7 @@ body:["保險箱還沒打開，我先學會一個詞，侵佔，原來長輩的�
 pm:"資產盤點出現差異，帳面跟實際對不起來，稽核啟動",
 hook:"你家為了保險箱或存摺，吵過架嗎？",
 cols:[["本集衰事","保險箱還沒打開，先學會一個詞，侵佔"],["被迫解鎖的知識","長輩的銀行保管箱要開，先通知國稅局派人會同點驗，順序反了最麻煩"],["家族劇情進度","外婆線資產盤點，帳面跟實際開始對不起來"]],
-threads:"保險箱還沒打開，我先學會一個詞，侵佔，原來長輩的保險箱裡放的不只是東西，還有每個人心裡的算盤，你家為了保險箱或存摺吵過架嗎？", tag:"外婆線", pill:"blue",
+tag:"外婆線", pill:"blue",
 src:"https://www.threads.com/@trainedtobewife/post/DZppYjYEkkb", srcDate:"6/16 發文，EP3", srcViews:"2,689 瀏覽"},
 {lane:1, date:"", when:"五指山", title:"五指山吵架，被告恐嚇",
 teaser:"在五指山墓園吵架，吵完回家，我被告恐嚇",
@@ -1065,7 +1069,7 @@ body:["在五指山墓園吵架，吵完回家，我被告恐嚇，告我的是�
 pm:"風險事件發生，登記在冊的風險，變成真的了，還跨國",
 hook:"你被自己家人告過嗎，沒有的話，你今年至少贏我這一項？",
 cols:[["本集衰事","五指山墓園吵架，吵完回家，被告恐嚇"],["家族劇情進度","家族劇升級法律劇，缺德舅，高警示戶，正式進場"],["本案投入的時間與精神成本","人在美國，官司在台灣，跨國連線"]],
-threads:"我在五指山墓園跟家人吵架，吵完回家，收到被告恐嚇，告我的是人在美國的缺德舅，今年的衰正式從家族劇升級成法律劇，你被自己家人告過嗎？", tag:"外婆線", pill:"blue",
+tag:"外婆線", pill:"blue",
 src:"https://www.threads.com/@trainedtobewife/post/DaYEZA2Egy6", srcDate:"7/4 發文，EP6", srcViews:"10,052 瀏覽"},
 {lane:2, date:"", when:"5月到現在", title:"法律實務課，修課中",
 teaser:"代書跟律師的事，拉了很長很長",
@@ -1073,14 +1077,14 @@ body:["代書跟律師的事，拉了很長很長，長到我把法律課一堂�
 pm:"溝通先過防火牆，情緒字眼被過濾，事情才進到我這裡，課還是要自己修",
 hook:"你今年被迫學會了什麼，本來一輩子不想學的東西？",
 cols:[["被迫解鎖的知識","共同共有、土地法第 34 條之 1、裁判分割、銀行國稅局破箱"],["本集新增的非自願技能","分辨代書跟律師誰該什麼時候出現，還要替溝通設防火牆"],["本案投入的時間與精神成本","會議快比正職多，正職還在，專案也沒停"]],
-threads:"我本業是 B2B 行銷混血 BD，今年被迫修的課叫共同共有、裁判分割、銀行國稅局破箱，會議快比正職多，學分還不能抵，你今年被迫學會了什麼，本來一輩子不想學的東西？", tag:"法律課", pill:"gold"},
+tag:"法律課", pill:"gold"},
 {lane:2, date:"12/7", when:"2026.12.07", title:"找美國的合法調查員",
 teaser:"缺德舅在美國，我在台灣",
 body:["缺德舅在美國，我在台灣，12/7 我發文找合法的美國調查員，走合法的路，慢慢走，這一年教我的，就是急沒有用，程序走完才有用，年度復盤寫到這裡，專案還沒結案，但我跟這些破事共存了，這句是真的。"],
 pm:"跨國協作啟動，時差、法域、語言，全部都是新課題",
 hook:"你的今年，有沒有一件還沒結束、但你已經學會共存的事？",
 cols:[["本集衰事","在台灣發文，找美國的合法調查員"],["家族劇情進度","未結案，合法的路慢慢走"],["作者事後復盤","急沒有用，程序走完才有用，我跟這些破事共存了"]],
-threads:"缺德舅在美國，我在台灣，12/7 我發文找合法的美國調查員，走合法的路，慢慢走，專案還沒結案，我跟這些破事共存了，你的今年有沒有一件還沒結束、但你已經學會共存的事？", tag:"法律課", pill:"gold",
+tag:"法律課", pill:"gold",
 src:"https://www.threads.com/@trainedtobewife/post/Dgp3T8qEqm9", srcDate:"12/7 發文", srcViews:"9,566 瀏覽"}
 ];
 /* ---------- content registry ----------
@@ -1187,6 +1191,25 @@ var cols = (ch.cols || []).map(function(c){
 return '<div class="col-item"><div class="k">'+c[0]+'</div><div class="v">'+c[1]+"</div></div>";
 }).join("");
 var nextCh = chapters[i+1];
+var quoteCode = threadsCodeOf(ch.src);
+var quoteBox = quoteCode
+? '<div class="quote-box"><div class="k">有共鳴，就引用這篇寫你自己的</div>'+
+'<div class="v">'+ch.hook+"</div>"+
+'<p class="d">不用複製我的話，點下去會打開你自己的 Threads，這篇原文會附在你的貼文下面，你在上面寫你的經歷就好，發在你自己的帳號，給你的人看。</p>'+
+'<div class="quote-attached"><span>會附上的原文</span><b>'+ch.title+'</b>'+
+'<small>@trainedtobewife · '+ch.srcDate+" · "+ch.srcViews+"</small></div>"+
+'<a class="btn red quote-cta" href="https://www.threads.com/intent/post?quote_post_shortcode='+quoteCode+
+'" target="_blank" rel="noopener" data-quote-chapter="'+(i+1)+'" data-quote-code="'+quoteCode+
+'" aria-label="引用第'+(i+1)+'章原文到你的 Threads，寫你自己的經歷">引用這篇，寫我自己的經歷 ↗</a>'+
+'<p class="fallback">打開後如果沒帶到原文，點上面「看 Threads 原文」，在那篇按轉發、選引用，一樣可以寫你的。</p></div>'
+: '<div class="quote-box"><div class="k">有共鳴，就寫你自己的</div>'+
+'<div class="v">'+ch.hook+"</div>"+
+'<p class="d">這章是拉很長的一條線，沒有單篇原文可以引用，你今年被迫學會的那件事，直接用你的帳號寫出來就好，不用複製我的話。</p>'+
+'<a class="btn red quote-cta" href="https://www.threads.com/intent/post?text='+
+encodeURIComponent("我今年被迫學會了，")+
+'" target="_blank" rel="noopener" data-compose-chapter="'+(i+1)+
+'" aria-label="去 Threads 寫你今年被迫學會的事">去 Threads 寫我被迫學會的事 ↗</a>'+
+'<p class="fallback">開頭我先幫你起好，後面寫你自己的，整句刪掉重寫也行。</p></div>';
 document.getElementById("chapterBox").innerHTML =
 '<div class="ch-meta"><span class="pill '+ch.pill+'">'+ch.tag+'</span>'+
 '<span class="mono" style="color:var(--muted);font-size:.85rem">第 '+(i+1)+' 章 / 共 '+chapters.length+' 章 · '+ch.when+'</span>'+
@@ -1200,12 +1223,7 @@ document.getElementById("chapterBox").innerHTML =
 : '<div class="src-row"><span class="src-meta">這章是拉很長的一條線，原文散在連載各章裡，先看其他章的原文，這堂課還在修。</span></div>')+
 (cols? '<div class="cols">'+cols+"</div>": "")+
 '<div class="pm-box"><div class="k">專案管理翻譯</div><div class="v">'+ch.pm+"</div></div>"+
-(ch.threads
-? '<div class="threads-box"><div class="k">Threads 導讀文 <span>這一章如果只貼一段去 Threads，我會貼這段</span></div>'+
-'<div class="v">'+ch.threads+"</div>"+
-'<button type="button" id="copyThreads">複製這段導讀文</button><span class="copied" id="threadsCopied"></span></div>'
-: "")+
-'<div class="hook"><div class="k">換你講</div><div class="v">'+ch.hook+"</div></div>"+
+quoteBox+
 (nextCh
 ? '<button type="button" class="next-teaser" id="nextTeaser"><span class="k">下一集 · 第 '+(i+2)+' 章</span>'+
 '<span class="t">'+nextCh.title+" ↓</span>"+
@@ -1229,7 +1247,7 @@ if(updateHash !== false && window.history && history.replaceState){
 history.replaceState(null, "", "#chapter-" + (i+1));
 }
 var prev = document.getElementById("prevCh"), next = document.getElementById("nextCh"),
-teaser = document.getElementById("nextTeaser"), copyT = document.getElementById("copyThreads");
+teaser = document.getElementById("nextTeaser");
 function goNext(){
 if(current < chapters.length-1){ showChapter(current+1);}
 else { document.getElementById("submit").scrollIntoView({behavior:"smooth"});}
@@ -1237,18 +1255,6 @@ else { document.getElementById("submit").scrollIntoView({behavior:"smooth"});}
 if(prev) prev.addEventListener("click", function(){ if(current>0) showChapter(current-1);});
 if(next) next.addEventListener("click", goNext);
 if(teaser) teaser.addEventListener("click", goNext);
-if(copyT) copyT.addEventListener("click", function(){
-var el = document.getElementById("threadsCopied");
-var done = function(){ el.style.color = "var(--green)"; el.textContent = "複製好了，貼去 Threads 就能發";
-trackEvent("copy-intro", true); trackEvent("copy-intro-chapter-" + (i + 1), false);};
-var fail = function(msg){ el.style.color = "var(--red)"; el.textContent = msg;};
-if(navigator.clipboard && navigator.clipboard.writeText){
-navigator.clipboard.writeText(ch.threads).then(done, function(){
-fail("複製失敗，手動選取上面那段也行");});
-} else {
-fail("手動選取上面那段複製也行");
-}
-});
 }
 function chapterFromHash(){
 var m = /^#chapter-(\d+)$/.exec(window.location.hash || "");
@@ -1518,12 +1524,14 @@ num.textContent = v.toLocaleString("zh-TW");
 var CLICK_API = "https://countapi.mileshilliard.com/api/v1/";
 var CLICK_SUFFIX = "-x7k2p9";
 function postKey(code){ return "ashe-shuai-2026-click-post-" + code.toLowerCase() + CLICK_SUFFIX; }
+function quoteKey(code){ return "ashe-shuai-2026-quote-post-" + code.toLowerCase() + CLICK_SUFFIX; }
 function fromKey(place){ return "ashe-shuai-2026-click-from-" + place + CLICK_SUFFIX; }
 function hitCounter(key){
 if(!AN_IS_PROD) key = key.replace("ashe-shuai-2026-", "ashe-shuai-2026-test-");
 fetch(CLICK_API + "hit/" + key, {cache:"no-store", keepalive:true}).catch(function(){});
 }
 function clickPlaceOf(a){
+if(a.classList && a.classList.contains("quote-cta")) return "quote";
 if(a.id === "routePublic") return "submit-comment";
 if(a.id === "routeDm") return "submit-dm";
 if(a.closest(".tl-src")) return "timeline";
@@ -1545,10 +1553,20 @@ if(place === "submit-comment" || place === "submit-dm"){
 trackEvent("submission-route", true);
 trackEvent("submission-route-" + place, false);
 }
+if(a.dataset && a.dataset.quoteCode){
+/* 引用意圖另外記，點了引用不等於真的引用發文，也不算原文外連點擊 */
+hitCounter(quoteKey(a.dataset.quoteCode));
+trackEvent("quote-intent", true);
+trackEvent("quote-intent-chapter-" + a.dataset.quoteChapter, false);
+} else if(a.dataset && a.dataset.composeChapter){
+trackEvent("compose-intent", true);
+trackEvent("compose-intent-chapter-" + a.dataset.composeChapter, false);
+} else {
 var m = /\/post\/([A-Za-z0-9_-]+)/.exec(a.getAttribute("href") || "");
 if(m){
 hitCounter(postKey(m[1]));
 trackEvent("outbound-total", true);
+}
 }
 }
 document.addEventListener("click", trackThreadsClick);
