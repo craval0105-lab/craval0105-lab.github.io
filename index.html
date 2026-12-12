@@ -20,6 +20,18 @@
    點擊位置是 ashe-shuai-2026-click-from-位置代號-x7k2p9，
    追蹤期翻開人次是 ashe-shuai-2026-views-since-clicks-x7k2p9，
    讀不到的計數器代表還沒有人點過，算 0 次。
+6. 數據不在連載頁面上出現（2026-12-13 Ashe 指定）：頁面上沒有數據室，
+   也沒有任何入口或隱藏網址可以打開數據，追蹤只在後台記彙總計數，
+   數字只在對話裡回報給 Ashe，讀者端就是連載小說本身。
+   正式數據只認 craval0105-lab.github.io，其他網域（含 Muse 備用連結與預覽）
+   自動走 test 計數器，不污染正式數據。
+   追蹤事件：每日翻開人次、流量來源與 UTM 分類、裝置分類、章節開啟與實際看到、
+   25/50/75/90% 閱讀深度、停留時間級距、離開章節、章節間路徑、
+   複製導讀文與投稿文字（分享意圖）、投票點擊、投稿路線點擊、原文外連點擊。
+   明確不假裝：分享按鈕點擊不等於成功分享，原文點擊不等於原文已讀，
+   投稿路線點擊不等於完成投稿，不重複訪客與回訪比例需要後端匿名識別，目前未啟用。
+   內容登記表在程式裡的 SERIES 與 contentRegistry，每篇原文有獨立 Content ID，
+   Threads 原始按讚、留言、轉發沒有可靠來源就不填。
 -->
 <html lang="zh-Hant">
 <head>
@@ -448,6 +460,7 @@ footer .wrap{padding:44px 20px calc(44px + max(env(safe-area-inset-bottom,0px),v
 footer .big{font-family:"Noto Serif TC",serif;font-size:clamp(1.6rem,5vw,2.4rem);font-weight:900;line-height:1.45}
 footer .big span{color:#e8a08e}
 footer p{opacity:.8;max-width:42em}
+
 </style>
 </head>
 <body>
@@ -850,6 +863,96 @@ footer p{opacity:.8;max-width:42em}
 </footer>
 
 <script>
+/* ---------- Personal Media Lab analytics ----------
+   彙總計數器事件層，不存個人資料、不設 cookie、不寫 localStorage，
+   正式數據只認 GitHub Pages 網域，其他網域走 test 計數器，
+   分享與投稿只記意圖，原文只記外連點擊，都不等於對方完成後續行為。 */
+var AN_PROD_HOST = "craval0105-lab.github.io";
+var AN_IS_PROD = (window.location.hostname === AN_PROD_HOST);
+var AN_PREFIX = AN_IS_PROD ? "ashe-shuai-2026-" : "ashe-shuai-2026-test-";
+var AN_SUFFIX = "-x7k2p9";
+var AN_API = "https://countapi.mileshilliard.com/api/v1/";
+function anHitKey(key){
+fetch(AN_API + "hit/" + key, {cache:"no-store", keepalive:true}).catch(function(){});
+}
+function anToday(offsetDays){
+var d = new Date(Date.now() + (offsetDays || 0) * 86400000);
+var parts = new Intl.DateTimeFormat("en-CA", {timeZone:"Asia/Taipei",
+year:"numeric", month:"2-digit", day:"2-digit"}).formatToParts(d);
+var o = {};
+parts.forEach(function(p){ o[p.type] = p.value; });
+return o.year + o.month + o.day;
+}
+function anDayLabel(yyyymmdd){
+return yyyymmdd.slice(0,4) + "-" + yyyymmdd.slice(4,6) + "-" + yyyymmdd.slice(6,8);
+}
+function trackEvent(name, daily){
+anHitKey(AN_PREFIX + "ev-" + name + AN_SUFFIX);
+if(daily) anHitKey(AN_PREFIX + "day-" + anToday(0) + "-" + name + AN_SUFFIX);
+}
+(function trackPageview(){
+trackEvent("pageview", true);
+var q = new URLSearchParams(window.location.search);
+var utm = (q.get("utm_source") || "").toLowerCase();
+var known = ["threads","instagram","facebook","google","line","x","twitter"];
+var source;
+if(utm) source = known.indexOf(utm) >= 0 ? "utm-" + utm : "utm-other";
+else {
+var ref = (document.referrer || "").toLowerCase();
+if(!ref) source = "direct";
+else if(ref.indexOf("threads.") >= 0) source = "ref-threads";
+else if(ref.indexOf("instagram.") >= 0) source = "ref-instagram";
+else if(ref.indexOf("facebook.") >= 0) source = "ref-facebook";
+else if(ref.indexOf("google.") >= 0) source = "ref-google";
+else source = "ref-other";
+}
+trackEvent("source-" + source, false);
+if(q.get("utm_campaign")) trackEvent("source-has-campaign", false);
+if(q.get("utm_medium")) trackEvent("source-has-medium", false);
+trackEvent(window.innerWidth <= 760 ? "device-mobile" : "device-desktop", false);
+})();
+
+/* 章節閱讀狀態，只存在這個分頁的記憶體 */
+var anChapter = {current:0, lastOpen:-1, viewed:{}, milestones:{},
+visibleSince:0, engagedMs:{}, finalized:{}};
+function anEngagedAdd(){
+if(anChapter.visibleSince && !document.hidden){
+var i = anChapter.current;
+anChapter.engagedMs[i] = (anChapter.engagedMs[i] || 0) +
+(Date.now() - anChapter.visibleSince);
+anChapter.visibleSince = Date.now();
+}
+}
+function anFinalizeChapter(i){
+anEngagedAdd();
+if(!anChapter.viewed[i] || anChapter.finalized[i]) return;
+anChapter.finalized[i] = true;
+var sec = Math.round((anChapter.engagedMs[i] || 0) / 1000);
+var bucket = sec < 10 ? "lt10" : sec < 30 ? "10to30" : sec < 60 ? "30to60" : "gte60";
+trackEvent("chapter-time-" + bucket + "-" + (i + 1), false);
+}
+function anChapterOpen(i){
+if(anChapter.lastOpen >= 0 && anChapter.lastOpen !== i){
+anFinalizeChapter(anChapter.lastOpen);
+trackEvent("path-" + (anChapter.lastOpen + 1) + "-to-" + (i + 1), false);
+}
+anChapter.current = i;
+anChapter.lastOpen = i;
+anChapter.visibleSince = Date.now();
+trackEvent("chapter-open-" + (i + 1), false);
+}
+document.addEventListener("visibilitychange", function(){
+if(document.hidden){ anEngagedAdd(); anChapter.visibleSince = 0; }
+else { anChapter.visibleSince = Date.now(); }
+});
+window.addEventListener("pagehide", function(){
+anFinalizeChapter(anChapter.current);
+if(anChapter.viewed[anChapter.current]){
+trackEvent("chapter-exit-" + (anChapter.current + 1), false);
+}
+trackEvent("session-end", false);
+});
+
 /* ---------- chapters ---------- */
 var chapters = [
 {lane:0, date:"4/28", when:"2026.04.28", title:"阿嬤畢業了",
@@ -932,6 +1035,43 @@ cols:[["本集衰事","在台灣發文，找美國的合法調查員"],["家族�
 threads:"缺德舅在美國，我在台灣，12/7 我發文找合法的美國調查員，走合法的路，慢慢走，專案還沒結案，我跟這些破事共存了，你的今年有沒有一件還沒結束、但你已經學會共存的事？", tag:"法律課", pill:"gold",
 src:"https://www.threads.com/@trainedtobewife/post/Dgp3T8qEqm9", srcDate:"12/7 發文", srcViews:"9,566 瀏覽"}
 ];
+/* ---------- content registry ----------
+   可擴充系列架構，未完成的系列只登記不公開，讀者端不顯示，
+   每篇原始 Threads 文章有獨立 Content ID，原始數據查不到就留 null，不虛構。 */
+var SERIES = [
+{id:"shuai-2026", title:"今年我有多衰", status:"published",
+note:"Personal Media Lab 第一個系列，連載中"},
+{id:"annual-top-views", title:"年度最高觀看文章", status:"draft"},
+{id:"annual-top-engagement", title:"年度最高互動文章", status:"draft"},
+{id:"marketing-career", title:"行銷與職涯觀察", status:"draft"},
+{id:"ai-tech-lab", title:"AI 與科技實驗", status:"draft"},
+{id:"fitness-family", title:"健身與家庭日常", status:"draft"}
+];
+function threadsCodeOf(url){
+var m = /\/post\/([A-Za-z0-9_-]+)/.exec(url || "");
+return m ? m[1] : null;
+}
+var contentRegistry = chapters.map(function(ch, i){
+var code = threadsCodeOf(ch.src);
+var views = ch.srcViews ? parseInt(ch.srcViews.replace(/[^0-9]/g, ""), 10) : null;
+return {
+contentId: "shuai-2026-ch" + String(i + 1).padStart(2, "0") + (code ? "-" + code : "-longline"),
+seriesId: "shuai-2026",
+chapter: i + 1,
+title: ch.title,
+topic: ch.tag,
+originalUrl: ch.src || null,
+originalPublishedLabel: ch.srcDate || null,
+originalViews: isNaN(views) ? null : views,
+originalLikes: null,
+originalReplies: null,
+originalReposts: null,
+metricsCapturedAt: null,
+curatedOutboundClicks: null,
+curatedEngagement: null
+};
+});
+
 /* 直式時間軸：照故事順序一章一張大卡，不重疊、整張點得到，
    卡上標事情發生的時間，原文明確的九章附 Threads 原文連結與發文日期，
    法律課是長線，沒有單篇原文，就不硬湊連結。 */
@@ -992,6 +1132,7 @@ document.getElementById("chapterBox").scrollIntoView({behavior:"smooth", block:"
 
 function showChapter(i, updateHash){
 current = i;
+anChapterOpen(i);
 var ch = chapters[i];
 var body = ch.body.map(function(p){ return "<p>"+p+"</p>";}).join("");
 var cols = (ch.cols || []).map(function(c){
@@ -1050,7 +1191,8 @@ if(next) next.addEventListener("click", goNext);
 if(teaser) teaser.addEventListener("click", goNext);
 if(copyT) copyT.addEventListener("click", function(){
 var el = document.getElementById("threadsCopied");
-var done = function(){ el.style.color = "var(--green)"; el.textContent = "複製好了，貼去 Threads 就能發";};
+var done = function(){ el.style.color = "var(--green)"; el.textContent = "複製好了，貼去 Threads 就能發";
+trackEvent("copy-intro", true); trackEvent("copy-intro-chapter-" + (i + 1), false);};
 var fail = function(msg){ el.style.color = "var(--red)"; el.textContent = msg;};
 if(navigator.clipboard && navigator.clipboard.writeText){
 navigator.clipboard.writeText(ch.threads).then(done, function(){
@@ -1088,6 +1230,48 @@ readBar.style.width = (max > 0? Math.min(100, h.scrollTop / max * 100): 0) + "%"
 window.addEventListener("scroll", updateReadBar, {passive:true});
 window.addEventListener("resize", updateReadBar);
 updateReadBar();
+
+/* 章節實際看到與閱讀深度，每章在這個分頁只記一次 */
+(function chapterReading(){
+var box = document.getElementById("chapterBox");
+if(!box) return;
+function markViewed(){
+var i = anChapter.current;
+if(anChapter.viewed[i]) return;
+anChapter.viewed[i] = true;
+anChapter.visibleSince = Date.now();
+trackEvent("chapter-view-" + (i + 1), false);
+trackEvent("chapter-view-total", true);
+}
+if("IntersectionObserver" in window){
+new IntersectionObserver(function(entries){
+entries.forEach(function(en){
+if(en.isIntersecting && en.intersectionRatio >= 0.25) markViewed();
+});
+}, {threshold:[0.25]}).observe(box);
+}
+var ticking = false;
+function checkDepth(){
+ticking = false;
+var i = anChapter.current;
+if(!anChapter.viewed[i]) return;
+var r = box.getBoundingClientRect();
+if(r.height <= 0) return;
+var progress = (window.innerHeight - r.top) / r.height;
+[25, 50, 75, 90].forEach(function(m){
+var key = i + "-" + m;
+if(progress >= m / 100 && !anChapter.milestones[key]){
+anChapter.milestones[key] = true;
+trackEvent("chapter-depth-" + m + "-" + (i + 1), false);
+if(m === 90) trackEvent("chapter-complete-" + (i + 1), false);
+}
+});
+}
+window.addEventListener("scroll", function(){
+if(!ticking){ ticking = true; window.requestAnimationFrame(checkDepth); }
+}, {passive:true});
+window.addEventListener("resize", checkDepth);
+})();
 
 /* ---------- inventory dots ---------- */
 document.querySelectorAll(".dots").forEach(function(el){
@@ -1231,6 +1415,7 @@ b.setAttribute("aria-pressed","false");
 b.addEventListener("click", function(){
 if(myVote) return; /* 已經投了，送出就不能改分，也不要重複送 */
 myVote = v;
+trackEvent("vote-click", true);
 voteInBase = false;
 baseAtVote = baseCounts ? baseCounts.slice() : null;
 voteBtns.querySelectorAll("button").forEach(function(x){
@@ -1258,9 +1443,13 @@ var num = document.getElementById("viewNum");
 if(!el || !num) return;
 /* 追蹤期人次，跟原文點擊同一天開始算，回報轉換率時用這個當分母，
    才不會被追蹤開始之前的翻開人次稀釋 */
+var countThisView = AN_IS_PROD;
+if(countThisView){
 fetch("https://countapi.mileshilliard.com/api/v1/hit/ashe-shuai-2026-views-since-clicks-x7k2p9",
 {cache:"no-store", keepalive:true}).catch(function(){});
-fetch("https://countapi.mileshilliard.com/api/v1/hit/ashe-shuai-2026-views-x7k2p9",
+}
+fetch("https://countapi.mileshilliard.com/api/v1/" + (countThisView ? "hit" : "get") +
+"/ashe-shuai-2026-views-x7k2p9",
 {cache:"no-store"})
 .then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); })
 .then(function(d){
@@ -1283,6 +1472,7 @@ var CLICK_SUFFIX = "-x7k2p9";
 function postKey(code){ return "ashe-shuai-2026-click-post-" + code.toLowerCase() + CLICK_SUFFIX; }
 function fromKey(place){ return "ashe-shuai-2026-click-from-" + place + CLICK_SUFFIX; }
 function hitCounter(key){
+if(!AN_IS_PROD) key = key.replace("ashe-shuai-2026-", "ashe-shuai-2026-test-");
 fetch(CLICK_API + "hit/" + key, {cache:"no-store", keepalive:true}).catch(function(){});
 }
 function clickPlaceOf(a){
@@ -1303,8 +1493,15 @@ var a = e.target && e.target.closest ? e.target.closest('a[href*="threads.com"]'
 if(!a) return;
 var place = clickPlaceOf(a);
 hitCounter(fromKey(place));
+if(place === "submit-comment" || place === "submit-dm"){
+trackEvent("submission-route", true);
+trackEvent("submission-route-" + place, false);
+}
 var m = /\/post\/([A-Za-z0-9_-]+)/.exec(a.getAttribute("href") || "");
-if(m) hitCounter(postKey(m[1]));
+if(m){
+hitCounter(postKey(m[1]));
+trackEvent("outbound-total", true);
+}
 }
 document.addEventListener("click", trackThreadsClick);
 document.addEventListener("auxclick", function(e){
@@ -1401,6 +1598,7 @@ var text = "衰度 " + scoreEl.value + "/10" +
 "\n我跟這些破事" + picked.end + "。" +
 (picked.id.indexOf("用帳號") === 0? "": "\n（私訊投稿，之後當投稿素材不要掛我帳號）");
 function ok(){
+trackEvent("copy-submission", true);
 msg.style.color = "var(--green)";
 msg.textContent = picked.id.indexOf("用帳號") === 0
 ? "複製好了，點下面「去 Threads 留言」，貼到 2026 年度復盤那篇的留言區，你就完成投稿。"
@@ -1432,6 +1630,7 @@ var msg = document.getElementById("copyMsg");
 msg.textContent = ""; msg.style.color = "";
 renderCard(); storyEl.focus();
 });
+
 </script>
 </body>
 </html>
